@@ -1,156 +1,80 @@
 /*
- * ============================================================================
- *  Water Usage Tracker  |  SDG 6: Clean Water and Sanitation
- *  File: WaterFixture.java   (Role 1 - base class)
- * ============================================================================
+ * Water Usage Tracker (SDG 6: Clean Water and Sanitation)
+ * File: WaterFixture.java - Role 1
  *
- *  HOW IT RELATES TO THE OTHER FIXTURE CLASSES
- *
- *      +-------------------------------+
- *      | WaterFixture                  |   name, location, waterConsumed
- *      | calculateWaterUsage()         |   default: returns waterConsumed
- *      +---------------^---------------+
- *                      |  extends ("a shower IS-A water fixture")
- *        +-------------+--------------+------------------+
- *        | ShowerFixture  | ToiletFixture  | ApplianceFixture |
- *        | flow x minutes | litres x flush | litres x cycles  |
- *        +----------------+----------------+------------------+
- *      Each subclass is in its own file and OVERRIDES calculateWaterUsage().
- *
- *  QUICK EXAMPLE
- *    WaterFixture f = new ShowerFixture("Master Bath Shower", 9.5, 8);
- *    f.calculateWaterUsage();   // 76.0  (the ShowerFixture version runs)
- *    f.getWaterConsumed();      // 76.0  (kept in sync automatically)
- *    System.out.println(f);     // Master Bath Shower (Unspecified): 9.5 L/min x 8.0 min = 76.0 L
- * ============================================================================
+ * What it does: Base class for every water-using fixture. Stores the name,
+ *   location and water consumed, and defines calculateWaterUsage(), which
+ *   each subclass overrides with its own formula.
+ * Expected output: new WaterFixture("Garden Hose", "Garden") uses 0.0 L until
+ *   setWaterConsumed() is called. Invalid values throw IllegalArgumentException.
+ * Notes: All volumes are in litres. The validation helpers are protected so
+ *   the subclasses can reuse them instead of repeating the same checks.
  */
 
 import java.util.Locale;
 
-/*
- *  WHAT IT DOES
- *    Stores what every fixture shares (name, location, water consumed) and
- *    declares calculateWaterUsage(), the method each subclass overrides.
- *
- *  HOW IT WORKS
- *    - Encapsulation: all fields are private. They are read through public
- *      getters and changed through public setters that validate first.
- *    - Validation lives in three small protected helpers (requireText,
- *      requireNonNegative, requirePositive). The setters use them, and so can
- *      subclasses, which keeps the rules in one place instead of copy-pasted.
- *    - Polymorphism: calculateWaterUsage() here is the generic default and
- *      simply returns the recorded water consumed. A subclass replaces it with
- *      its own formula, and a WaterFixture reference runs the subclass version
- *      at runtime.
- *
- *  EXPECTED RESULTS
- *    getName() / getLocation()  -> stored text, trimmed of surrounding spaces
- *    getWaterConsumed()         -> litres, 0 or more
- *    calculateWaterUsage()      -> litres, 0 or more
- *    invalid input              -> IllegalArgumentException with a clear message,
- *                                  and the object keeps its previous valid state
- *
- *  KEY CONSIDERATIONS / POTENTIAL ISSUES
- *    - Every volume is in LITRES. Do not mix in millilitres or gallons.
- *    - Validation uses exceptions, so the menu code (WaterTrackerApp) should
- *      catch IllegalArgumentException when it reads user input.
- *    - Values are doubles, so results such as 0.1 x 3 may carry tiny rounding
- *      errors. Format numbers with printf/String.format when displaying them.
- *    - setWaterConsumed() is public and inherited by every subclass. For a
- *      subclass that calculates its own usage (e.g. ShowerFixture), calling it
- *      directly stores a different value until that subclass recalculates.
- */
 public class WaterFixture {
 
-    /** Location text used when the caller does not say where the fixture is. */
+    /** Used when no location is given. */
     public static final String DEFAULT_LOCATION = "Unspecified";
 
-    /* ---------- Fields (private = encapsulation) ---------- */
-    private String name;                      // e.g. "Master Bath Shower"
-    private String location;                  // e.g. "Master Bathroom"
-    private double waterConsumedLitres = 0.0; // litres used so far
+    private String name;
+    private String location;
+    private double waterConsumedLitres = 0.0;
 
-    /* ---------- Constructor ---------- */
-
-    /**
-     * Creates a fixture that has not used any water yet.
-     *
-     * @param name     fixture name (not null, not blank)
-     * @param location place in the house (not null, not blank)
-     * @throws IllegalArgumentException if name or location is null or blank
-     */
+    /** Creates a fixture with no water used yet. */
     public WaterFixture(String name, String location) {
         setName(name);
         setLocation(location);
     }
 
-    /* ---------- Getters ---------- */
+    // ---------- Getters ----------
 
-    /** @return the fixture name */
     public String getName() {
         return name;
     }
 
-    /** @return where the fixture is in the house */
     public String getLocation() {
         return location;
     }
 
-    /** @return water consumed in litres */
     public double getWaterConsumed() {
         return waterConsumedLitres;
     }
 
-    /* ---------- Setters (validate, then store) ---------- */
+    // ---------- Setters (validate before storing) ----------
 
-    /**
-     * @param name new fixture name (not null, not blank)
-     * @throws IllegalArgumentException if the name is null or blank
-     */
+    /** Name cannot be empty. */
     public void setName(String name) {
         this.name = requireText(name, "Fixture name");
     }
 
-    /**
-     * @param location new location (not null, not blank)
-     * @throws IllegalArgumentException if the location is null or blank
-     */
+    /** Location cannot be empty. */
     public void setLocation(String location) {
         this.location = requireText(location, "Fixture location");
     }
 
-    /**
-     * Records the water consumed. Zero is allowed.
-     *
-     * @param litres water consumed in litres (0 or more)
-     * @throws IllegalArgumentException if the value is negative or not a number
-     */
+    /** Water usage cannot be negative (zero is allowed). */
     public void setWaterConsumed(double litres) {
         this.waterConsumedLitres = requireNonNegative(litres, "Water usage");
     }
 
-    /* ---------- Polymorphic behaviour ---------- */
+    // ---------- Polymorphism ----------
 
-    /**
-     * Water used by this fixture, in litres. Subclasses OVERRIDE this with
-     * their own formula. The default returns the recorded water consumed.
-     *
-     * @return litres used (never negative)
-     */
+    /** Litres used. Subclasses override this with their own formula. */
     public double calculateWaterUsage() {
         return waterConsumedLitres;
     }
 
-    /** One-line summary. Calls calculateWaterUsage(), so it is polymorphic too. */
     @Override
     public String toString() {
         return String.format(Locale.ROOT, "%s (%s): %.1f L",
                 name, location, calculateWaterUsage());
     }
 
-    /* ---------- Validation helpers (shared with subclasses) ---------- */
+    // ---------- Validation helpers (shared with subclasses) ----------
 
-    /** Returns the trimmed text, or throws if it is null or blank. */
+    /** Returns the trimmed text, or throws if it is empty. */
     protected static String requireText(String value, String label) {
         if (value == null || value.trim().isEmpty()) {
             throw new IllegalArgumentException(label + " cannot be empty.");
@@ -158,16 +82,15 @@ public class WaterFixture {
         return value.trim();
     }
 
-    /** Returns the value, or throws if it is negative or NaN. Zero is allowed. */
+    /** Returns the value, or throws if it is negative. "!(value >= 0)" also rejects NaN. */
     protected static double requireNonNegative(double value, String label) {
-        // "!(value >= 0)" rather than "value < 0" so NaN is rejected as well.
         if (!(value >= 0)) {
             throw new IllegalArgumentException(label + " cannot be negative.");
         }
         return value;
     }
 
-    /** Returns the value, or throws if it is zero, negative or NaN. */
+    /** Returns the value, or throws if it is zero or negative. */
     protected static double requirePositive(double value, String label) {
         if (!(value > 0)) {
             throw new IllegalArgumentException(label + " must be greater than zero.");

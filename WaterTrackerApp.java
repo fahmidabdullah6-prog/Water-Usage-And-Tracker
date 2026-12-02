@@ -1,48 +1,25 @@
+/*
+ * Water Usage Tracker (SDG 6: Clean Water and Sanitation)
+ * File: WaterTrackerApp.java - Role 4
+ *
+ * What it does: The main program. Shows a Scanner menu (1 Add fixture,
+ *   2 Record water usage, 3 View total and cost, 4 High users and tips,
+ *   5 Exit). main() demonstrates object creation, getters, setters,
+ *   inheritance and polymorphism.
+ * Expected output (sample data): Total 4,860.0 L, Daily Average 162.0 L,
+ *   Estimated Cost RM 9.72, Highest User Shower (46.9%).
+ * Notes: This class only handles input and output; all calculations are in
+ *   Household and the fixture classes. Invalid input is asked again, and
+ *   IllegalArgumentException is caught in the menu loop so the program does
+ *   not crash. Data is lost when the program closes.
+ */
+
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
 
-/*
- * ============================================================================
- *  Water Usage Tracker  |  SDG 6: Clean Water and Sanitation
- *  File: WaterTrackerApp.java   (Role 4 - Console UI and Integration)
- * ============================================================================
- *
- *  WHAT IT DOES
- *    The main program. It shows a Scanner-based console menu:
- *      1. Add fixture
- *      2. Record water usage
- *      3. View total consumption and estimated cost
- *      4. Show high-consumption fixtures and saving tips
- *      5. Exit program
- *
- *  HOW IT WORKS
- *    - main() creates a Household object, lets the user change its settings
- *      through SETTERS, and can load the assignment's sample fixtures.
- *    - Fixtures are always stored in WaterFixture (parent-class) references.
- *      Calling calculateWaterUsage() on them runs the ShowerFixture,
- *      ToiletFixture or ApplianceFixture version at runtime (POLYMORPHISM).
- *    - This class only handles input and output. All formulas live in the
- *      fixture classes and in Household, so no calculation is written twice.
- *    - Input is read as whole lines and then converted, which avoids the usual
- *      Scanner problem where nextInt() leaves a newline behind.
- *
- *  EXPECTED RESULTS  (sample data, 30 days, RM 2.00 per m3)
- *    Shower 2,280.0 L | Toilet 1,620.0 L | Washing Machine 960.0 L
- *    Total 4,860.0 L | Daily average 162.0 L | Estimated cost RM 9.72
- *    Highest user: Shower (46.9%)
- *
- *  KEY CONSIDERATIONS / POTENTIAL ISSUES
- *    - Invalid numbers, letters, blank text and future dates are re-asked.
- *      Any IllegalArgumentException from the other classes is caught in the
- *      menu loop, so the program never crashes on bad input.
- *    - Data is kept in memory only; it is lost when the program exits.
- *    - Once a fixture has dated records, its report total is the sum of those
- *      records (see Household.getFixtureUsage()).
- * ============================================================================
- */
 public class WaterTrackerApp {
 
     private static final Scanner INPUT = new Scanner(System.in);
@@ -53,11 +30,11 @@ public class WaterTrackerApp {
         System.out.println("   SDG 6 - Clean Water and Sanitation");
         System.out.println("==================================");
 
-        // Object creation: one Household holds every fixture and record.
+        // Object creation
         String name = readRequiredText("Enter household name: ");
         Household household = new Household(name);
 
-        // Setter usage: the user may change the defaults (blank keeps them).
+        // Setter usage (blank keeps the default)
         household.setTrackingPeriodDays(readPositiveIntOrDefault(
                 "Tracking period in days (blank = " + household.getTrackingPeriodDays() + "): ",
                 household.getTrackingPeriodDays()));
@@ -66,7 +43,7 @@ public class WaterTrackerApp {
                         household.getTariffPerCubicMetre()),
                 household.getTariffPerCubicMetre()));
 
-        // Getter usage: show the settings now in use.
+        // Getter usage
         System.out.printf(Locale.ROOT,
                 "Tracking period: %d days | Tariff: RM %.2f/m3 | High usage: above %.1f L%n",
                 household.getTrackingPeriodDays(), household.getTariffPerCubicMetre(),
@@ -102,36 +79,28 @@ public class WaterTrackerApp {
                         System.out.println("Please choose a menu option from 1 to 5.");
                 }
             } catch (IllegalArgumentException ex) {
-                // Fixture, record and household setters use this exception for invalid values.
                 System.out.println("Input error: " + ex.getMessage());
             }
         }
     }
 
-    /**
-     * Loads the sample household from the assignment (page 8) and
-     * demonstrates inheritance, setters and polymorphism on the way.
-     * Expected: Shower 2,280 L, Toilet 1,620 L, Washing Machine 960 L.
-     */
+    /** Loads the assignment's sample household (Shower 2,280 L, Toilet 1,620 L, Washer 960 L). */
     private static void loadSampleData(Household household) {
-        // Inheritance + polymorphism: three different subclasses stored in
-        // parent-class (WaterFixture) references.
+        // Polymorphism: subclass objects stored in parent-class references
         WaterFixture[] samples = {
                 new ShowerFixture("Shower", "Master Bathroom", 9.5, 200),
                 new ToiletFixture("Toilet", "Master Bathroom", 6.0, 270),
                 new ApplianceFixture("Washing Machine", "Laundry", 80.0, 12)
         };
 
-        // Setter usage: correct the shower time from 200 to 240 minutes
-        // (8 minutes a day x 30 days). The cast is needed because
-        // setDuration() exists only in ShowerFixture.
+        // Setter usage: change the shower time to 240 minutes (8 min x 30 days)
         ShowerFixture shower = (ShowerFixture) samples[0];
         shower.setDuration(240);
 
         System.out.println("\nSample fixtures (calculateWaterUsage() runs each subclass's own formula):");
         for (WaterFixture fixture : samples) {
             household.addFixture(fixture);
-            System.out.println("  " + fixture); // toString() is overridden in each subclass
+            System.out.println("  " + fixture);
         }
         System.out.println("Sample loaded. Choose 3 or 4 to see the report.");
     }
@@ -146,10 +115,7 @@ public class WaterTrackerApp {
         System.out.println("5. Exit");
     }
 
-    /**
-     * Menu 1: asks for the fixture type and its details, then creates the
-     * matching subclass object and adds it to the household.
-     */
+    /** Menu 1: creates the chosen fixture type and adds it to the household. */
     private static void addFixture(Household household) {
         System.out.println("\nChoose fixture type:");
         System.out.println("1. Shower");
@@ -163,8 +129,7 @@ public class WaterTrackerApp {
         }
 
         String name = readRequiredText("Fixture name: ");
-        // Check the name straight away, so the user does not type every
-        // value only to be told the name is already taken.
+        // Check for a duplicate name before asking for the other details
         if (household.findFixtureByName(name) != null) {
             System.out.println("A fixture named \"" + name + "\" already exists. Use a different name.");
             return;
@@ -194,18 +159,13 @@ public class WaterTrackerApp {
                 break;
         }
 
-        // Parent-class reference demonstrates polymorphism: each fixture has
-        // its own calculateWaterUsage() implementation.
         household.addFixture(fixture);
         System.out.printf(Locale.ROOT, "Added: %s (%s) | %.1f L%n",
                 fixture.getName(), fixture.getLocation(), fixture.calculateWaterUsage());
         System.out.println("This is the fixture's current usage estimate. Dated records can be added from menu 2.");
     }
 
-    /**
-     * Menu 2: picks a fixture and a date, then saves a WaterUsageRecord using
-     * either the fixture's own formula or litres typed by the user.
-     */
+    /** Menu 2: saves a dated usage record for a chosen fixture. */
     private static void recordWaterUsage(Household household) {
         if (household.getFixtures().isEmpty()) {
             System.out.println("Add at least one fixture first (menu 1).");
@@ -236,11 +196,7 @@ public class WaterTrackerApp {
         System.out.println("Note: once a fixture has dated records, its report usage is the sum of those records, not the initial estimate plus records.");
     }
 
-    /**
-     * Menu 3: prints each fixture's usage, the total, daily average,
-     * estimated cost and the highest user, in the format of the
-     * assignment's sample output.
-     */
+    /** Menu 3: prints usage per fixture, total, daily average, cost and highest user. */
     private static void showReport(Household household) {
         System.out.println("\n========== WATER USAGE REPORT ==========");
         System.out.println("Household: " + household.getHouseholdName());
@@ -249,8 +205,6 @@ public class WaterTrackerApp {
             return;
         }
         for (WaterFixture fixture : household.getFixtures()) {
-            // getFixtureUsage() uses the records if there are any, otherwise
-            // the fixture's own formula, so the maths is not repeated here.
             printReportLine(fixture.getName(),
                     String.format(Locale.ROOT, "%,.1f L", household.getFixtureUsage(fixture)));
         }
@@ -267,10 +221,7 @@ public class WaterTrackerApp {
         System.out.println("Estimate only; it is not an official water bill.");
     }
 
-    /**
-     * Menu 4: lists every fixture above the high-usage threshold, the
-     * highest user, and a saving tip for each high user.
-     */
+    /** Menu 4: lists high-consumption fixtures, the highest user and saving tips. */
     private static void showHighConsumption(Household household) {
         System.out.println("\n====== HIGH CONSUMPTION & SAVING TIPS ======");
         if (!hasFixtures(household)) {
@@ -293,9 +244,9 @@ public class WaterTrackerApp {
         }
     }
 
-    /* ---------- Shared output helpers (used by menus 3 and 4) ---------- */
+    // ---------- Output helpers ----------
 
-    /** Returns true if fixtures exist; otherwise prints a hint and returns false. */
+    /** Returns false (and prints a hint) if there are no fixtures yet. */
     private static boolean hasFixtures(Household household) {
         if (household.getFixtures().isEmpty()) {
             System.out.println("No fixtures added yet. Use menu 1 to begin.");
@@ -304,12 +255,12 @@ public class WaterTrackerApp {
         return true;
     }
 
-    /** Prints "label : value" with the colons lined up. */
+    /** Prints "label : value" with aligned colons. */
     private static void printReportLine(String label, String value) {
         System.out.printf(Locale.ROOT, "%-16s : %s%n", label, value);
     }
 
-    /** Prints the highest-using fixture and its percentage share, e.g. "Shower (46.9%)". */
+    /** Prints the highest user and its share, e.g. "Shower (46.9%)". */
     private static void printHighestUser(Household household) {
         WaterFixture highest = household.getHighestUsingFixture();
         if (highest != null) {
@@ -318,7 +269,7 @@ public class WaterTrackerApp {
         }
     }
 
-    /** Lists all fixtures so the user can pick one by name. */
+    /** Lists all fixtures by name and location. */
     private static void printFixtures(Household household) {
         System.out.println("\nAvailable fixtures:");
         for (WaterFixture fixture : household.getFixtures()) {
@@ -326,9 +277,9 @@ public class WaterTrackerApp {
         }
     }
 
-    /* ---------- Input helpers (all re-ask until the input is valid) ---------- */
+    // ---------- Input helpers (read whole lines; re-ask until valid) ----------
 
-    /** Asks y/n and returns true for "y" or "yes". */
+    /** Returns true for y/yes, false for n/no. */
     private static boolean readYesNo(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -343,7 +294,7 @@ public class WaterTrackerApp {
         }
     }
 
-    /** Reads a whole number above zero; a blank line returns the default. */
+    /** Whole number above zero; blank returns the default. */
     private static int readPositiveIntOrDefault(String prompt, int defaultValue) {
         while (true) {
             System.out.print(prompt);
@@ -363,7 +314,7 @@ public class WaterTrackerApp {
         }
     }
 
-    /** Reads a number of zero or more; a blank line returns the default. */
+    /** Number of zero or more; blank returns the default. */
     private static double readNonNegativeDoubleOrDefault(String prompt, double defaultValue) {
         while (true) {
             System.out.print(prompt);
@@ -383,8 +334,7 @@ public class WaterTrackerApp {
         }
     }
 
-    // Read whole lines, then parse them. This avoids the common Scanner issue
-    // where nextInt() leaves a newline before a following nextLine().
+    /** Text that cannot be empty. */
     private static String readRequiredText(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -396,6 +346,7 @@ public class WaterTrackerApp {
         }
     }
 
+    /** Any whole number. */
     private static int readInt(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -407,6 +358,7 @@ public class WaterTrackerApp {
         }
     }
 
+    /** Whole number above zero. */
     private static int readPositiveInt(String prompt) {
         while (true) {
             int value = readInt(prompt);
@@ -417,6 +369,7 @@ public class WaterTrackerApp {
         }
     }
 
+    /** Number above zero. */
     private static double readPositiveDouble(String prompt) {
         while (true) {
             double value = readDouble(prompt);
@@ -427,6 +380,7 @@ public class WaterTrackerApp {
         }
     }
 
+    /** Number of zero or more. */
     private static double readNonNegativeDouble(String prompt) {
         while (true) {
             double value = readDouble(prompt);
@@ -437,6 +391,7 @@ public class WaterTrackerApp {
         }
     }
 
+    /** Any number. */
     private static double readDouble(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -448,6 +403,7 @@ public class WaterTrackerApp {
         }
     }
 
+    /** Date in YYYY-MM-DD (blank = today); future dates are rejected. */
     private static LocalDate readDate(String prompt) {
         while (true) {
             System.out.print(prompt);
